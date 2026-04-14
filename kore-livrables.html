@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KORE — Livrables projet</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #efefec;
+      --text-primary: #1a1a18;
+      --text-secondary: #6b6b65;
+      --text-tertiary: #9b9b93;
+      --border: rgba(0,0,0,0.1);
+      --border-strong: rgba(0,0,0,0.18);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a18;
+        --bg-secondary: #242420;
+        --bg-tertiary: #2e2e2a;
+        --text-primary: #f0efe8;
+        --text-secondary: #9b9b93;
+        --text-tertiary: #6b6b65;
+        --border: rgba(255,255,255,0.1);
+        --border-strong: rgba(255,255,255,0.18);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      padding: 32px 24px 64px;
+      max-width: 1200px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .summary-bar {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .summary-item { font-size: 12px; color: var(--text-secondary); }
+    .summary-item strong { color: var(--text-primary); font-weight: 500; }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-btn {
+      font-size: 12px; padding: 5px 13px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text-secondary);
+      cursor: pointer; transition: all .15s;
+      font-family: inherit;
+    }
+    .filter-btn:hover { background: var(--bg-secondary); }
+    .filter-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      font-weight: 500;
+    }
+
+    .phase-block { margin-bottom: 2.5rem; }
+    .phase-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .phase-pill {
+      font-size: 11px; font-weight: 500;
+      padding: 3px 10px; border-radius: 20px; white-space: nowrap;
+    }
+    .phase-title { font-size: 15px; font-weight: 500; color: var(--text-primary); }
+    .phase-meta { font-size: 12px; color: var(--text-secondary); margin-left: auto; }
+
+    .cycle-block { margin-bottom: 1.25rem; }
+    .cycle-header {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .cycle-tag {
+      font-size: 11px; font-weight: 500; padding: 2px 9px;
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+    .cycle-label { font-size: 12px; color: var(--text-secondary); }
+    .cycle-count { font-size: 11px; color: var(--text-tertiary); margin-left: auto; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 8px;
+    }
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      transition: border-color .15s;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card-top {
+      display: flex; justify-content: space-between;
+      align-items: flex-start; gap: 8px; margin-bottom: 6px;
+    }
+    .card-title { font-size: 13px; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
+    .badge {
+      font-size: 11px; padding: 2px 8px;
+      border-radius: var(--radius-md); white-space: nowrap; flex-shrink: 0;
+    }
+    .b-research { background: #E1F5EE; color: #0F6E56; }
+    .b-design   { background: #EEEDFE; color: #3C3489; }
+    .b-content  { background: #FAEEDA; color: #633806; }
+    .b-tech     { background: #E6F1FB; color: #0C447C; }
+    .b-produit  { background: #FAECE7; color: #712B13; }
+    .b-externe  { background: #F1EFE8; color: #444441; }
+    .card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .card-footer {
+      display: flex; align-items: center;
+      justify-content: flex-end; margin-top: 8px;
+    }
+    .tag-format { font-size: 11px; color: var(--text-tertiary); }
+
+    .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+
+    @media (max-width: 600px) {
+      body { padding: 16px 12px 48px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>KORE — Livrables projet</h1>
+  <p class="subtitle">5 phases · 8 cycles Shape Up · 2 ans · 6 domaines</p>
+
+  <div class="summary-bar">
+    <span class="summary-item">Visible : <strong id="count-visible">0</strong> / <strong id="count-total">0</strong> livrables</span>
+    <span class="summary-item">Maturité UX faible → formation intégrée C1</span>
+  </div>
+
+  <div class="filter-row">
+    <button class="filter-btn active" data-f="all">Tous</button>
+    <button class="filter-btn" data-f="research">UX Research</button>
+    <button class="filter-btn" data-f="design">UX/UI Design</button>
+    <button class="filter-btn" data-f="content">Content</button>
+    <button class="filter-btn" data-f="tech">Tech</button>
+    <button class="filter-btn" data-f="produit">Produit</button>
+    <button class="filter-btn" data-f="externe">Externe</button>
+  </div>
+
+  <div id="container"></div>
+
+  <script>
+    const PHASES = [
+      {
+        label:"Phase 1", title:"Fondations", pillBg:"#E6F1FB", pillColor:"#0C447C",
+        cycles: [
+          {
+            id:"C1", label:"S1–6 — Pose des bases",
+            items: [
+              { role:"research", title:"Rapport de recherche terrain",     desc:"Entretiens patients, freins psychologiques implant K-Node2.1",                             format:"Confluence / PDF" },
+              { role:"research", title:"Analyse contextuelle R2",          desc:"Observation terrain, insights continus Design & Dev. Tests sur maquettes lo-fi dès S1",   format:"Rapport Confluence" },
+              { role:"design",   title:"Tokens & base DS + doc v1",        desc:"Figma variables, composants atomiques Lumen, doc DS colab Dev Front",                      format:"Figma + repo" },
+              { role:"content",  title:"Stratégie éditoriale KORE",        desc:"Ton de marque, glossaire médical vulgarisé, règles microcopy",                             format:"Confluence / Notion" },
+              { role:"tech",     title:"Architecture API pipeline",        desc:"Flux sécurisé K-Node2.1 → app, spécifications techniques",                                 format:"Doc Confluence" },
+              { role:"tech",     title:"Repo setup front",                 desc:"Vite + React, intégration tokens CSS depuis Figma, structure projet",                      format:"GitHub repo" },
+              { role:"produit",  title:"Backlog initial + scopes C1",      desc:"Brief externes médecins/juristes, rituels Shape Up définis",                               format:"Jira" },
+              { role:"externe",  title:"Cadrage réglementaire MDR/HDS",    desc:"Qualification produit MDR, identification contraintes HDS",                                format:"Rapport PDF" },
+            ]
+          }
+        ]
+      },
+      {
+        label:"Phase 2", title:"Conception & premiers tests", pillBg:"#EEEDFE", pillColor:"#3C3489",
+        cycles: [
+          {
+            id:"C2", label:"S7–12 — Design system, maquettes & proto lo-fi",
+            items: [
+              { role:"research", title:"Rapport tests — maquettes & proto lo-fi",    desc:"Tests acceptabilité uniquement sur maquettes et proto peu développé",             format:"Maze / PDF" },
+              { role:"research", title:"Insights formalisés R2",                     desc:"Tickets annotés Design + Dev, transmission structurée",                           format:"Jira tickets" },
+              { role:"design",   title:"Design system finalisé (évolutif)",          desc:"DS complet, évolutif selon itérations, prêt pour intégration",                   format:"Figma + Storybook" },
+              { role:"design",   title:"Maquettes v1 validées",                      desc:"Dashboard data viz signaux vitaux, maquettes haute fidélité",                    format:"Figma" },
+              { role:"design",   title:"Prototype peu développé v1",                 desc:"Proto basse fidélité livrable pour les premiers tests research",                  format:"Figma proto" },
+              { role:"content",  title:"Microcopy composants v1",                    desc:"Labels, tooltips, messages d'état — intégrés dans les maquettes v1",             format:"Figma + Confluence" },
+              { role:"tech",     title:"API stable v1",                              desc:"Contrats données Frontend livrés, mock data pour dev front",                     format:"Doc API + Postman" },
+              { role:"tech",     title:"Composants React Lumen v1",                  desc:"Intégration composants React depuis specs Figma",                                format:"Storybook + repo" },
+              { role:"produit",  title:"Arbitrages C2",                              desc:"Priorisation, synchro design/tech, backlog réajusté",                            format:"Jira + Confluence" },
+              { role:"externe",  title:"Validation proto — médecin consultant",      desc:"Crédibilité diagnostics, alertes médicales sur maquettes lo-fi",                format:"Rapport validation" },
+              { role:"externe",  title:"Algos prédictifs v1 — Data Scientist",       desc:"Modèles livrés + doc pour Content Designer",                                    format:"Doc technique" },
+            ]
+          },
+          {
+            id:"C3", label:"S13–18 — Corrections, intégration & itération",
+            items: [
+              { role:"research", title:"Rapport tests utilisateurs dashboard",        desc:"Sessions sur proto avancé — premier proto développé disponible",               format:"Maze / PDF" },
+              { role:"research", title:"Insights continus R2 — C3",                  desc:"Synthèse en cours, feed continu au design post-corrections",                    format:"Confluence" },
+              { role:"design",   title:"Corrections bugfix post-tests",              desc:"Corrections issues remontées par research C2, edge cases résolus",              format:"Figma" },
+              { role:"design",   title:"Adaptations insights + nouveaux composants", desc:"Ajustements UX basés sur insights C2, nouveaux composants créés",               format:"Figma" },
+              { role:"content",  title:"Traduction KPI → langage UI",                desc:"Sessions avec Data Scientist : probabilités → messages clairs",                format:"Figma + doc" },
+              { role:"tech",     title:"Intégration données temps réel",             desc:"Données live puce, gestion erreurs critiques",                                  format:"Repo + tests" },
+              { role:"tech",     title:"Dashboard fonctionnel connecté",             desc:"Data viz connectée API, accessibilité implémentée",                             format:"Démo + repo" },
+              { role:"produit",  title:"Pilotage intégration externe",               desc:"Coordination Data Scientist + Nanotech",                                        format:"Jira + Confluence" },
+              { role:"externe",  title:"Traduction modèles → UI — Data Scientist",   desc:"Sessions Content Designer, ajustements représentations",                       format:"Doc sessions" },
+            ]
+          }
+        ]
+      },
+      {
+        label:"Phase 3", title:"Validation & lancement", pillBg:"#E1F5EE", pillColor:"#0F6E56",
+        cycles: [
+          {
+            id:"C4", label:"S19–24 — Sign-offs, handoff & Go/No-go",
+            items: [
+              { role:"research", title:"Rapport acceptabilité clinique",      desc:"Tests HF, rapport final acceptabilité implant sur proto haute fidélité",    format:"PDF certifié" },
+              { role:"research", title:"Rapport consolidé R1 + R2",           desc:"Fusion insights deux researchers, recommandations actionnables",             format:"Confluence / PDF" },
+              { role:"design",   title:"Handoff Figma → dev",                 desc:"Specs finales, design system figé v1, tokens documentés, prêt prod",        format:"Figma + README" },
+              { role:"content",  title:"Copy finale validée juridiquement",   desc:"Validation contenu médical par expert réglementaire MDR",                   format:"Confluence + Figma" },
+              { role:"tech",     title:"Optimisation & audit sécurité",       desc:"Performance, audit sécurité données médicales, conformité HDS",             format:"Rapport sécurité" },
+              { role:"tech",     title:"QA & polish front",                   desc:"Tests, corrections post-audit, performance Lighthouse",                     format:"Rapport QA" },
+              { role:"produit",  title:"Décision Go / No-go lancement",       desc:"Rapport stakeholders, décision lancement produit",                          format:"Présentation" },
+              { role:"externe",  title:"Brief MDR + conformité finale",       desc:"Formation ½ journée équipe + validation conformité avant lancement",        format:"Rapport MDR" },
+              { role:"externe",  title:"Sign-off médical dashboard",          desc:"Validation contenu final dashboard par médecin consultant",                 format:"Document signé" },
+            ]
+          }
+        ]
+      },
+      {
+        label:"Phase 4", title:"Post-lancement & itérations", pillBg:"#FAEEDA", pillColor:"#633806",
+        cycles: [
+          {
+            id:"C5", label:"S25–30 — Mesure usage & premières évolutions",
+            items: [
+              { role:"research", title:"Tests continus post-lancement",           desc:"Panel médical, itération insights en usage réel",                        format:"Confluence" },
+              { role:"research", title:"Mesure adoption recommandations R2",      desc:"Suivi mise en œuvre recommandations issues de C4",                       format:"Dashboard KPIs" },
+              { role:"design",   title:"Évolution design system post-lancement",  desc:"Nouvelles vues, composants extension basés sur usage réel",              format:"Figma" },
+              { role:"content",  title:"Évolution copy terrain",                  desc:"Retours usage réel, nouveaux messages, ajustements post-lancement",      format:"Figma + Confluence" },
+              { role:"tech",     title:"API v2 — extension endpoints",            desc:"Nouvelles sources data, endpoints extension post-lancement",             format:"Doc API" },
+              { role:"tech",     title:"Évolution UI React",                      desc:"Nouvelles vues React, composants extension",                             format:"Storybook + repo" },
+              { role:"produit",  title:"Rapport KPIs post-lancement",             desc:"Métriques usage, rétroaction produit",                                   format:"Confluence / Slides" },
+            ]
+          },
+          {
+            id:"C6", label:"S31–36 — Audits & roadmap v2",
+            items: [
+              { role:"research", title:"Audit expérience terrain",                desc:"Retours terrain, pain points long terme identifiés",                     format:"Rapport Confluence" },
+              { role:"research", title:"Nouvelles questions de research R2",      desc:"Itération insights, nouvelles hypothèses terrain",                       format:"Confluence" },
+              { role:"design",   title:"Audit visuel Lumen",                      desc:"Cohérence système, retours terrain intégrés",                            format:"Figma" },
+              { role:"content",  title:"Audit éditorial KORE",                    desc:"Cohérence ton, mises à jour réglementaires",                             format:"Confluence" },
+              { role:"tech",     title:"Rapport performance avancée",             desc:"Optimisation charge, monitoring production",                             format:"Rapport tech" },
+              { role:"tech",     title:"Audit performance front",                 desc:"Lighthouse, accessibilité, optimisation",                                format:"Rapport Lighthouse" },
+              { role:"produit",  title:"Roadmap v2",                              desc:"Nouvelles features priorisées, arbitrages stratégiques",                 format:"Jira + Confluence" },
+              { role:"externe",  title:"Retour clinique usage terrain",           desc:"Recommandations d'usage réel, retours cliniques post-lancement",         format:"Rapport médical" },
+              { role:"externe",  title:"Modèles prédictifs v2 — Data Scientist",  desc:"Nouvelles prédictions, métriques améliorées",                            format:"Doc technique" },
+            ]
+          }
+        ]
+      },
+      {
+        label:"Phase 5", title:"Refonte v2 & bilan", pillBg:"#F1EFE8", pillColor:"#444441",
+        cycles: [
+          {
+            id:"C7", label:"S37–42 — DS v2 & refonte technique",
+            items: [
+              { role:"research", title:"Research avancée — nouvelles pathologies",  desc:"Extension usage, nouveaux profils patients",                            format:"Rapport Confluence" },
+              { role:"research", title:"Corrélations comportementales R2",          desc:"Synthèse avancée, patterns comportementaux sur 2 ans",                 format:"Rapport Confluence" },
+              { role:"design",   title:"Design system Lumen v2",                    desc:"Réfonte composants selon usage réel documenté sur 2 ans",              format:"Figma + Storybook" },
+              { role:"content",  title:"Copy v2 — refonte messages",                desc:"Réécriture selon retours usage réel documenté",                        format:"Figma + Confluence" },
+              { role:"tech",     title:"Refactor architecture back",                desc:"Dette technique soldée, stabilisation",                                 format:"Repo + doc" },
+              { role:"tech",     title:"Migration tokens DS v2",                    desc:"Refactor SCSS tokens v2, composants React migrés",                     format:"Repo + Storybook" },
+              { role:"produit",  title:"Pilotage coordination équipe v2",           desc:"Orchestration refonte simultanée design + tech",                       format:"Jira" },
+              { role:"externe",  title:"Traduction modèles v2 — Data Scientist",    desc:"Sessions Content Designer, nouvelles représentations",                 format:"Doc sessions" },
+            ]
+          },
+          {
+            id:"C8", label:"S43–48 — Bilans, archivage & clôture",
+            items: [
+              { role:"research", title:"Synthèse research 2 ans — R1",              desc:"Recommandations finales consolidées, bilan complet",                   format:"PDF archivé" },
+              { role:"research", title:"Rapport research final R2",                 desc:"Documentation complète R2 sur 2 ans",                                  format:"Confluence + PDF" },
+              { role:"design",   title:"Bilan design system final",                 desc:"Documentation système complète, archivage Figma",                      format:"Figma archivé" },
+              { role:"content",  title:"Bilan éditorial + glossaire final",         desc:"Glossaire KORE archivé, documentation éditoriale complète",            format:"Confluence archivé" },
+              { role:"tech",     title:"Audit sécurité & conformité HDS finale",    desc:"Vérification finale réglementation, rapport complet",                  format:"Rapport certifié" },
+              { role:"tech",     title:"Bilan front + doc technique",               desc:"Documentation repo, archivage technique complet",                      format:"README + repo" },
+              { role:"produit",  title:"Bilan produit 2 ans",                       desc:"Débrief stakeholders, KPIs finaux, rétrospective",                     format:"Présentation" },
+              { role:"externe",  title:"Audit conformité finale MDR/HDS",           desc:"Vérification réglementaire finale avant clôture projet",               format:"Rapport certifié" },
+              { role:"externe",  title:"Validation contenu v2 — médecin",           desc:"Sign-off final contenu dashboard v2",                                  format:"Document signé" },
+            ]
+          }
+        ]
+      }
+    ];
+
+    const LABELS = { research:"UX Research", design:"UX/UI Design", content:"Content", tech:"Tech", produit:"Produit", externe:"Externe" };
+    let active = "all";
+
+    function render() {
+      const container = document.getElementById("container");
+      container.innerHTML = "";
+      let totalVisible = 0;
+      const totalAll = PHASES.reduce((s,p) => s + p.cycles.reduce((cs,c) => cs + c.items.length, 0), 0);
+
+      PHASES.forEach(phase => {
+        const phaseCycles = phase.cycles.map(cyc => ({
+          ...cyc,
+          filtered: active === "all" ? cyc.items : cyc.items.filter(d => d.role === active)
+        })).filter(c => c.filtered.length > 0);
+
+        if (!phaseCycles.length) return;
+        const phaseCount = phaseCycles.reduce((s,c) => s + c.filtered.length, 0);
+        totalVisible += phaseCount;
+
+        const phaseBlock = document.createElement("div");
+        phaseBlock.className = "phase-block";
+        phaseBlock.innerHTML = `
+          <div class="phase-header">
+            <span class="phase-pill" style="background:${phase.pillBg};color:${phase.pillColor}">${phase.label}</span>
+            <span class="phase-title">${phase.title}</span>
+            <span class="phase-meta">${phaseCount} livrable${phaseCount > 1 ? 's' : ''}</span>
+          </div>
+        `;
+
+        phaseCycles.forEach((cyc, ci) => {
+          if (ci > 0) {
+            const div = document.createElement("div");
+            div.className = "divider";
+            phaseBlock.appendChild(div);
+          }
+          const cycleBlock = document.createElement("div");
+          cycleBlock.className = "cycle-block";
+          cycleBlock.innerHTML = `
+            <div class="cycle-header">
+              <span class="cycle-tag">${cyc.id}</span>
+              <span class="cycle-label">${cyc.label}</span>
+              <span class="cycle-count">${cyc.filtered.length} livrable${cyc.filtered.length > 1 ? 's' : ''}</span>
+            </div>
+            <div class="grid">${cyc.filtered.map(d => `
+              <div class="card">
+                <div class="card-top">
+                  <span class="card-title">${d.title}</span>
+                  <span class="badge b-${d.role}">${LABELS[d.role]}</span>
+                </div>
+                <p class="card-desc">${d.desc}</p>
+                <div class="card-footer">
+                  <span class="tag-format">${d.format}</span>
+                </div>
+              </div>
+            `).join("")}</div>
+          `;
+          phaseBlock.appendChild(cycleBlock);
+        });
+
+        container.appendChild(phaseBlock);
+      });
+
+      document.getElementById("count-visible").textContent = totalVisible;
+      document.getElementById("count-total").textContent = totalAll;
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        active = btn.dataset.f;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
